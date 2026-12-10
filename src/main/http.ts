@@ -27,6 +27,7 @@ export const HttpMethods = {
   GET: "GET",
   POST: "POST",
   PUT: "PUT",
+  PATCH: "PATCH",
   DELETE: "DELETE"
 };
 
@@ -100,6 +101,20 @@ export class Http {
     headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
       const requestOptions: any = { method: 'PUT', credentials: Http.CREDENTIALS, body: JSON.stringify(data), headers: headers };
+      const response = await fetch(url, requestOptions);
+      return await Http.RespData(response, type);
+    } catch (error: any) {
+      throw { url: url, requestId: headers['x-request-id'], body: data, error: Http.ErrorWrapper(error) };
+    }
+  }
+
+  static async Patch(url: string, data: any, headers: any, type: RespType = RespType.JSON) {
+    url = url.startsWith('http') ? url : Http.API_BASE_URL + url;
+    headers = headers || HttpHeaders;
+    headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
+    headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
+    try {
+      const requestOptions: any = { method: 'PATCH', credentials: Http.CREDENTIALS, body: JSON.stringify(data), headers: headers };
       const response = await fetch(url, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {

@@ -17,7 +17,7 @@ Select a topic below to view its reference and examples.
 
 |  |  |  |  |  |  |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [Get](#json-requests) | [Post](#json-requests) | [Put](#json-requests) | [Delete](#json-requests) | [Token](#retrieve-a-token) | [FormUpload](#multipart-form-upload) |
+| [Get](#json-requests) | [Post](#json-requests) | [Put](#json-requests) | [Patch](#json-requests) | [Delete](#json-requests) | [Token](#retrieve-a-token) | [FormUpload](#multipart-form-upload) |
 | [CloudUpload](#upload-a-file-directly) | [FileDownload](#download-a-file) | [HttpHeaders](#headers-request-ids-and-session-ids) | [BaseHeaders](#headers-request-ids-and-session-ids) | [RespType](#response-formats) | [ErrorWrapper](#handle-errors) |
 
 **[Call Api](#call-api)**
@@ -385,7 +385,7 @@ const createHeaders = () => ({
 });
 ```
 
-`Get`, `Post`, `Put`, `Delete`, and `FormUpload` prepend `API_BASE_URL` unless the URL starts with `http`. Paths are concatenated directly, so use a base URL without a trailing slash and a path beginning with `/`.
+`Get`, `Post`, `Put`, `Patch`, `Delete`, and `FormUpload` prepend `API_BASE_URL` unless the URL starts with `http`. Paths are concatenated directly, so use a base URL without a trailing slash and a path beginning with `/`.
 
 `Token` always joins `API_BASE_URL` and `TOKEN_URL`. `CloudUpload` and `FileDownload` use the supplied URL directly.
 
@@ -396,13 +396,14 @@ const createHeaders = () => ({
 | `Get` | `url, params, headers, type = RespType.JSON` | Parsed response |
 | `Post` | `url, data, headers, type = RespType.JSON` | Parsed response |
 | `Put` | `url, data, headers, type = RespType.JSON` | Parsed response |
+| `Patch` | `url, data, headers, type = RespType.JSON` | Parsed response |
 | `Delete` | `url, params, headers, type = RespType.JSON` | Parsed response |
 | `Token` | `sessionInfo, appKey, apiKey?, type = RespType.TEXT` | Token text by default |
 | `FormUpload` | `url, file, isHeadersAddMultiForm = false, data = {}, headers = BaseHeaders, method = 'PUT', type = RespType.JSON` | Parsed response |
 | `CloudUpload` | `fullUrl, file, headers = null, method = 'PUT'` | Raw `Response` |
 | `FileDownload` | `fullUrl, params, headers = HttpHeaders, method = 'GET'` | `Blob` |
 
-For `Get` and `Delete`, pass `null` when no query parameters are needed. For the four JSON request methods, pass `null` for headers to use `HttpHeaders`; these positional arguments are required in the TypeScript signatures. Upload methods accept `'POST'` or `'PUT'`.
+For `Get` and `Delete`, pass `null` when no query parameters are needed. For the five JSON request methods, pass `null` for headers to use `HttpHeaders`; these positional arguments are required in the TypeScript signatures. Upload methods accept `'POST'` or `'PUT'`.
 
 #### Headers, request IDs and session IDs
 
@@ -446,7 +447,7 @@ const deleted = await Http.Delete(
 );
 ```
 
-`Get` and `Delete` serialize parameters with `URLSearchParams` and append `?` followed by the query string. Supply a URL without an existing query string when passing `params`. `Post` and `Put` serialize `data` with `JSON.stringify`.
+`Get` and `Delete` serialize parameters with `URLSearchParams` and append `?` followed by the query string. Supply a URL without an existing query string when passing `params`. `Post`, `Put` and `Patch` serialize `data` with `JSON.stringify`.
 
 #### Response formats
 
@@ -488,7 +489,7 @@ try {
   console.error('Request URL:', failure.url);
   console.error('Request ID:', failure.requestId);
   console.error('Message:', failure.error.message);
-  console.error('Submitted body:', failure.body); // Post and Put only
+  console.error('Submitted body:', failure.body); // Post, Put and Patch only
 }
 ```
 
