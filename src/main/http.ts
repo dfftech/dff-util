@@ -14,11 +14,13 @@ export const HttpHeaders = {
   'Content-Type': 'application/json',
   authorization: null,
   'x-request-id': null,
+  'x-session-id': null,
 };
 
 export const BaseHeaders = {
   authorization: null,
   'x-request-id': null,
+  'x-session-id': null,
 };
 
 export const HttpMethods = {
@@ -30,6 +32,8 @@ export const HttpMethods = {
 
 export class Http {
   static API_BASE_URL = "";
+  /** Shared by every request until the caller sets 'x-session-id' in headers. */
+  static SESSION_ID: string = AppUUID4();
   static TOKEN_URL = `/apisix/plugin/jwt/sign`;
 
   private static async RespData(response: Response, type: RespType = RespType.JSON) {
@@ -63,6 +67,7 @@ export class Http {
     const fullUrl = params ? `${url}?${new URLSearchParams(params).toString()}` : url;
     headers = headers || HttpHeaders;
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
+    headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
       const requestOptions: any = { method: 'GET', credentials: 'include', headers: headers };
       const response = await fetch(fullUrl, requestOptions);
@@ -76,6 +81,7 @@ export class Http {
     url = url.startsWith('http') ? url : Http.API_BASE_URL + url;
     headers = headers || HttpHeaders;
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
+    headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
       const requestOptions: any = { method: 'POST', credentials: 'include', body: JSON.stringify(data), headers: headers };
       const response = await fetch(url, requestOptions);
@@ -89,6 +95,7 @@ export class Http {
     url = url.startsWith('http') ? url : Http.API_BASE_URL + url;
     headers = headers || HttpHeaders;
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
+    headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
       const requestOptions: any = { method: 'PUT', credentials: 'include', body: JSON.stringify(data), headers: headers };
       const response = await fetch(url, requestOptions);
@@ -103,6 +110,7 @@ export class Http {
     const fullUrl = params ? `${url}?${new URLSearchParams(params).toString()}` : url;
     headers = headers || HttpHeaders;
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
+    headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
       const requestOptions: any = { method: 'DELETE', credentials: 'include', headers: headers };
       const response = await fetch(fullUrl, requestOptions);
@@ -118,6 +126,7 @@ export class Http {
     const fullUrl = `${url}?${new URLSearchParams(params).toString()}`;
     const headers: any = { ...Headers, 'X-API-KEY': apiKey || '' };
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
+    headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
       const requestOptions: any = { method: 'GET', credentials: 'include', headers: headers };
       const response = await fetch(fullUrl, requestOptions);
@@ -148,6 +157,7 @@ export class Http {
       headers = { ...headers, 'Content-Type': headers['Content-Type'] || 'multipart/form-data' };
     }
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
+    headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
       const requestOptions: any = {
         method: method,
@@ -184,6 +194,7 @@ export class Http {
     fullUrl = params ? `${fullUrl}?${new URLSearchParams(params).toString()}` : fullUrl;
     headers = headers || HttpHeaders;
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
+    headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
       const requestOptions: any = { method: method, credentials: 'include', headers: headers };
       const response = await fetch(fullUrl, requestOptions);

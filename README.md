@@ -18,7 +18,7 @@ Select a topic below to view its reference and examples.
 |  |  |  |  |  |  |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [Get](#json-requests) | [Post](#json-requests) | [Put](#json-requests) | [Delete](#json-requests) | [Token](#retrieve-a-token) | [FormUpload](#multipart-form-upload) |
-| [CloudUpload](#upload-a-file-directly) | [FileDownload](#download-a-file) | [HttpHeaders](#headers-and-request-ids) | [BaseHeaders](#headers-and-request-ids) | [RespType](#response-formats) | [ErrorWrapper](#handle-errors) |
+| [CloudUpload](#upload-a-file-directly) | [FileDownload](#download-a-file) | [HttpHeaders](#headers-request-ids-and-session-ids) | [BaseHeaders](#headers-request-ids-and-session-ids) | [RespType](#response-formats) | [ErrorWrapper](#handle-errors) |
 
 **[Call Api](#call-api)**
 
@@ -404,12 +404,14 @@ const createHeaders = () => ({
 
 For `Get` and `Delete`, pass `null` when no query parameters are needed. For the four JSON request methods, pass `null` for headers to use `HttpHeaders`; these positional arguments are required in the TypeScript signatures. Upload methods accept `'POST'` or `'PUT'`.
 
-#### Headers and request IDs
+#### Headers, request IDs and session IDs
 
-- `HttpHeaders` contains `Content-Type: application/json`, plus `authorization` and `request-id` initialized to `null`.
-- `BaseHeaders` contains the same authorization and request ID fields without a content type, for multipart uploads.
+- `HttpHeaders` contains `Content-Type: application/json`, plus `authorization`, `x-request-id` and `x-session-id` initialized to `null`.
+- `BaseHeaders` contains the same authorization, request ID and session ID fields without a content type, for multipart uploads.
 - Custom headers replace the defaults; spread `HttpHeaders` when you want to retain the JSON content type.
-- Each helper assigns `request-id` when the supplied header value is missing or falsy. An existing ID is preserved.
+- Each helper assigns `x-request-id` when the supplied header value is missing or falsy. An existing ID is preserved.
+- Each helper except `CloudUpload` assigns `x-session-id` the same way, using `Http.SESSION_ID` as the default. That value is a UUID generated once when the module loads, so all requests share it. Set `Http.SESSION_ID = '...'` to use your own, or pass `x-session-id` in the headers for one request.
+- Every helper except `CloudUpload` sends `credentials: 'include'`, so cookies such as the token cookie are sent and stored on cross-origin requests. The server must reply with `Access-Control-Allow-Credentials: true` and a specific `Access-Control-Allow-Origin`, not `*`, and must allow `x-request-id` and `x-session-id` in `Access-Control-Allow-Headers`.
 - Headers are mutated when an ID is assigned. Reusing a headers object, including the shared defaults, can reuse that ID. Pass a fresh object for each request when you want distinct IDs.
 
 #### JSON requests
@@ -536,7 +538,7 @@ async function uploadFile(uploadUrl: string, file: File) {
 }
 ```
 
-Custom headers replace the default file content type. The destination must accept the headers sent by the helper, including `request-id`.
+Custom headers replace the default file content type. The destination must accept the headers sent by the helper, including `x-request-id`.
 
 #### Download a file
 
