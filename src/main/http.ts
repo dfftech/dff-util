@@ -34,6 +34,8 @@ export class Http {
   static API_BASE_URL = "";
   /** Shared by every request until the caller sets 'x-session-id' in headers. */
   static SESSION_ID: string = AppUUID4();
+  /** Cookie mode for every request except CloudUpload: 'include' (default), 'same-origin' or 'omit'. */
+  static CREDENTIALS: RequestCredentials = 'include';
   static TOKEN_URL = `/apisix/plugin/jwt/sign`;
 
   private static async RespData(response: Response, type: RespType = RespType.JSON) {
@@ -69,7 +71,7 @@ export class Http {
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
-      const requestOptions: any = { method: 'GET', credentials: 'include', headers: headers };
+      const requestOptions: any = { method: 'GET', credentials: Http.CREDENTIALS, headers: headers };
       const response = await fetch(fullUrl, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
@@ -83,7 +85,7 @@ export class Http {
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
-      const requestOptions: any = { method: 'POST', credentials: 'include', body: JSON.stringify(data), headers: headers };
+      const requestOptions: any = { method: 'POST', credentials: Http.CREDENTIALS, body: JSON.stringify(data), headers: headers };
       const response = await fetch(url, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
@@ -97,7 +99,7 @@ export class Http {
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
-      const requestOptions: any = { method: 'PUT', credentials: 'include', body: JSON.stringify(data), headers: headers };
+      const requestOptions: any = { method: 'PUT', credentials: Http.CREDENTIALS, body: JSON.stringify(data), headers: headers };
       const response = await fetch(url, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
@@ -112,7 +114,7 @@ export class Http {
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
-      const requestOptions: any = { method: 'DELETE', credentials: 'include', headers: headers };
+      const requestOptions: any = { method: 'DELETE', credentials: Http.CREDENTIALS, headers: headers };
       const response = await fetch(fullUrl, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
@@ -128,7 +130,7 @@ export class Http {
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
-      const requestOptions: any = { method: 'GET', credentials: 'include', headers: headers };
+      const requestOptions: any = { method: 'GET', credentials: Http.CREDENTIALS, headers: headers };
       const response = await fetch(fullUrl, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
@@ -161,7 +163,7 @@ export class Http {
     try {
       const requestOptions: any = {
         method: method,
-        credentials: 'include',
+        credentials: Http.CREDENTIALS,
         body: formData,
         headers: { ...headers },
       };
@@ -196,7 +198,7 @@ export class Http {
     headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     headers['x-session-id'] = headers['x-session-id'] || Http.SESSION_ID;
     try {
-      const requestOptions: any = { method: method, credentials: 'include', headers: headers };
+      const requestOptions: any = { method: method, credentials: Http.CREDENTIALS, headers: headers };
       const response = await fetch(fullUrl, requestOptions);
       const blob = await response.blob();
       return blob;

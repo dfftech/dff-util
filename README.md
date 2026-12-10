@@ -411,7 +411,7 @@ For `Get` and `Delete`, pass `null` when no query parameters are needed. For the
 - Custom headers replace the defaults; spread `HttpHeaders` when you want to retain the JSON content type.
 - Each helper assigns `x-request-id` when the supplied header value is missing or falsy. An existing ID is preserved.
 - Each helper except `CloudUpload` assigns `x-session-id` the same way, using `Http.SESSION_ID` as the default. That value is a UUID generated once when the module loads, so all requests share it. Set `Http.SESSION_ID = '...'` to use your own, or pass `x-session-id` in the headers for one request.
-- Every helper except `CloudUpload` sends `credentials: 'include'`, so cookies such as the token cookie are sent and stored on cross-origin requests. The server must reply with `Access-Control-Allow-Credentials: true` and a specific `Access-Control-Allow-Origin`, not `*`, and must allow `x-request-id` and `x-session-id` in `Access-Control-Allow-Headers`.
+- Every helper except `CloudUpload` sends `credentials: Http.CREDENTIALS`, which defaults to `'include'`. Set `Http.CREDENTIALS = 'omit'` or `'same-origin'` to change it for all requests, for example when an API replies with `Access-Control-Allow-Origin: *`. With `'include'`, cookies such as the token cookie are sent and stored on cross-origin requests. The server must reply with `Access-Control-Allow-Credentials: true` and a specific `Access-Control-Allow-Origin`, not `*`, and must allow `x-request-id` and `x-session-id` in `Access-Control-Allow-Headers`.
 - Headers are mutated when an ID is assigned. Reusing a headers object, including the shared defaults, can reuse that ID. Pass a fresh object for each request when you want distinct IDs.
 
 #### JSON requests
