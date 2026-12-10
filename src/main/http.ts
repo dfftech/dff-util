@@ -13,12 +13,12 @@ export enum RespType {
 export const HttpHeaders = {
   'Content-Type': 'application/json',
   authorization: null,
-  'request-id': null,
+  'x-request-id': null,
 };
 
 export const BaseHeaders = {
   authorization: null,
-  'request-id': null,
+  'x-request-id': null,
 };
 
 export const HttpMethods = {
@@ -62,39 +62,39 @@ export class Http {
     url = url.startsWith('http') ? url : Http.API_BASE_URL + url;
     const fullUrl = params ? `${url}?${new URLSearchParams(params).toString()}` : url;
     headers = headers || HttpHeaders;
-    headers['request-id'] = headers['request-id'] || AppUUID4();
+    headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     try {
-      const requestOptions: any = { method: 'GET', headers: headers };
+      const requestOptions: any = { method: 'GET', credentials: 'include', headers: headers };
       const response = await fetch(fullUrl, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
-      throw { url: fullUrl, requestId: headers['request-id'], error: Http.ErrorWrapper(error) };
+      throw { url: fullUrl, requestId: headers['x-request-id'], error: Http.ErrorWrapper(error) };
     }
   }
 
   static async Post(url: string, data: any, headers: any, type: RespType = RespType.JSON) {
     url = url.startsWith('http') ? url : Http.API_BASE_URL + url;
     headers = headers || HttpHeaders;
-    headers['request-id'] = headers['request-id'] || AppUUID4();
+    headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     try {
-      const requestOptions: any = { method: 'POST', body: JSON.stringify(data), headers: headers };
+      const requestOptions: any = { method: 'POST', credentials: 'include', body: JSON.stringify(data), headers: headers };
       const response = await fetch(url, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
-      throw { url: url, requestId: headers['request-id'], body: data, error: Http.ErrorWrapper(error) };
+      throw { url: url, requestId: headers['x-request-id'], body: data, error: Http.ErrorWrapper(error) };
     }
   }
 
   static async Put(url: string, data: any, headers: any, type: RespType = RespType.JSON) {
     url = url.startsWith('http') ? url : Http.API_BASE_URL + url;
     headers = headers || HttpHeaders;
-    headers['request-id'] = headers['request-id'] || AppUUID4();
+    headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     try {
-      const requestOptions: any = { method: 'PUT', body: JSON.stringify(data), headers: headers };
+      const requestOptions: any = { method: 'PUT', credentials: 'include', body: JSON.stringify(data), headers: headers };
       const response = await fetch(url, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
-      throw { url: url, requestId: headers['request-id'], body: data, error: Http.ErrorWrapper(error) };
+      throw { url: url, requestId: headers['x-request-id'], body: data, error: Http.ErrorWrapper(error) };
     }
   }
 
@@ -102,13 +102,13 @@ export class Http {
     url = url.startsWith('http') ? url : Http.API_BASE_URL + url;
     const fullUrl = params ? `${url}?${new URLSearchParams(params).toString()}` : url;
     headers = headers || HttpHeaders;
-    headers['request-id'] = headers['request-id'] || AppUUID4();
+    headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     try {
-      const requestOptions: any = { method: 'DELETE', headers: headers };
+      const requestOptions: any = { method: 'DELETE', credentials: 'include', headers: headers };
       const response = await fetch(fullUrl, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
-      throw { url: fullUrl, requestId: headers['request-id'], error: Http.ErrorWrapper(error) };
+      throw { url: fullUrl, requestId: headers['x-request-id'], error: Http.ErrorWrapper(error) };
     }
   }
 
@@ -117,13 +117,13 @@ export class Http {
     const params = { key: appKey, payload: JSON.stringify(sessionInfo) };
     const fullUrl = `${url}?${new URLSearchParams(params).toString()}`;
     const headers: any = { ...Headers, 'X-API-KEY': apiKey || '' };
-    headers['request-id'] = headers['request-id'] || AppUUID4();
+    headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     try {
-      const requestOptions: any = { method: 'GET', headers: headers };
+      const requestOptions: any = { method: 'GET', credentials: 'include', headers: headers };
       const response = await fetch(fullUrl, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
-      throw { url: fullUrl, requestId: headers['request-id'], error: Http.ErrorWrapper(error) };
+      throw { url: fullUrl, requestId: headers['x-request-id'], error: Http.ErrorWrapper(error) };
     }
   }
 
@@ -147,17 +147,18 @@ export class Http {
     if (isHeadersAddMultiForm) {
       headers = { ...headers, 'Content-Type': headers['Content-Type'] || 'multipart/form-data' };
     }
-    headers['request-id'] = headers['request-id'] || AppUUID4();
+    headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     try {
       const requestOptions: any = {
         method: method,
+        credentials: 'include',
         body: formData,
         headers: { ...headers },
       };
       const response = await fetch(url, requestOptions);
       return await Http.RespData(response, type);
     } catch (error: any) {
-      throw { url: url, requestId: headers['request-id'], error: Http.ErrorWrapper(error) };
+      throw { url: url, requestId: headers['x-request-id'], error: Http.ErrorWrapper(error) };
     }
   }
 
@@ -165,7 +166,7 @@ export class Http {
     headers = headers || {
       'Content-Type': file.type,
     };
-    headers['request-id'] = headers['request-id'] || AppUUID4();
+    headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     try {
       const requestOptions: any = {
         method: method,
@@ -175,25 +176,35 @@ export class Http {
       const response = await fetch(fullUrl, requestOptions);
       return response;
     } catch (error: any) {
-      throw { url: fullUrl, requestId: headers['request-id'], error: Http.ErrorWrapper(error) };
+      throw { url: fullUrl, requestId: headers['x-request-id'], error: Http.ErrorWrapper(error) };
     }
   }
 
   static async FileDownload(fullUrl: string, params: any, headers: any = HttpHeaders, method: string = 'GET') {
     fullUrl = params ? `${fullUrl}?${new URLSearchParams(params).toString()}` : fullUrl;
     headers = headers || HttpHeaders;
-    headers['request-id'] = headers['request-id'] || AppUUID4();
+    headers['x-request-id'] = headers['x-request-id'] || AppUUID4();
     try {
-      const requestOptions: any = { method: method, headers: headers };
+      const requestOptions: any = { method: method, credentials: 'include', headers: headers };
       const response = await fetch(fullUrl, requestOptions);
       const blob = await response.blob();
       return blob;
     } catch (error: any) {
-      throw { url: fullUrl, requestId: headers['request-id'], error: Http.ErrorWrapper(error) };
+      throw { url: fullUrl, requestId: headers['x-request-id'], error: Http.ErrorWrapper(error) };
     }
   }
 
   static ErrorWrapper(errorData: any) {
-    return {...errorData, message: errorData.internal_message || errorData.message || ConstKeys.INVALID_DATA, main_message: errorData.message || ConstKeys.INVALID_DATA}
+    if (typeof errorData === 'string') {
+      const text = errorData.trim() || ConstKeys.MESSAGE_NOT_FOUND;
+      return { message: text };
+    }
+    if (errorData === null || errorData === undefined || typeof errorData !== 'object') {
+      return { message: ConstKeys.MESSAGE_NOT_FOUND };
+    }
+    if (errorData.message) {
+      return errorData;
+    }
+    return { ...errorData, message: errorData.internal_message || ConstKeys.MESSAGE_NOT_FOUND };
   }
 }

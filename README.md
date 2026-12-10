@@ -486,12 +486,11 @@ try {
   console.error('Request URL:', failure.url);
   console.error('Request ID:', failure.requestId);
   console.error('Message:', failure.error.message);
-  console.error('Original message:', failure.error.main_message);
   console.error('Submitted body:', failure.body); // Post and Put only
 }
 ```
 
-`Http.ErrorWrapper(errorData)` copies the error fields and sets `message` from `internal_message`, then `message`, then `ConstKeys.INVALID_DATA`. It sets `main_message` from the original `message`, or the same fallback. Plain-text error responses may therefore appear as the fallback message rather than their original text.
+`Http.ErrorWrapper(errorData)` always returns an object with a `message`. An object that already has a `message` is returned unchanged. An object without one gets `message` from `internal_message`, or `ConstKeys.MESSAGE_NOT_FOUND`. A string becomes the `message`, and null or any other type gives `ConstKeys.MESSAGE_NOT_FOUND`.
 
 `CloudUpload` returns the raw response without checking `response.ok`; check it yourself. `FileDownload` reads the body as a blob without checking the status, so an HTTP error body can also be returned as a blob. Both wrap caught fetch/read failures with `url`, `requestId`, and `error`.
 
@@ -1385,6 +1384,8 @@ export const ConstMessages = {
   MIN_LENGTH_REQUIRED: 'Minimum length required',
   MAX_LENGTH_EXCEED: 'Maximum length exceeded',
   INVALID_DATA: 'Invalid data',
+  DATA_NOT_FOUND: 'Data not found',
+  MESSAGE_NOT_FOUND: 'Message not found',
   FIELD_MUST_BE_NUMERIC: 'This field must be numeric',
   FIELD_MUST_BE_ALPHABETIC: 'This field must contain only letters',
   FIELD_MUST_BE_ALPHANUMERIC: 'This field must contain only letters and numbers',

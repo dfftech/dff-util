@@ -4,6 +4,8 @@ export const ConstMessages = {
   MIN_LENGTH_REQUIRED: 'Minimum length required',
   MAX_LENGTH_EXCEED: 'Maximum length exceeded',
   INVALID_DATA: 'Invalid data',
+  DATA_NOT_FOUND: 'Data not found',
+  MESSAGE_NOT_FOUND: 'Message not found',
   FIELD_MUST_BE_NUMERIC: 'This field must be numeric',
   FIELD_MUST_BE_ALPHABETIC: 'This field must contain only letters',
   FIELD_MUST_BE_ALPHANUMERIC: 'This field must contain only letters and numbers',
